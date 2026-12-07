@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#263c30">
+<title>Batatas, cafés e outras coincidências</title>
+<style>
+:root{--paper:#f5eedf;--paper2:#fffaf0;--green:#263c30;--green2:#405a45;--red:#873d43;--gold:#b28a48;--ink:#3b352c;--muted:#756d5e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#f8f1e4,#e9dfcb);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+main{max-width:1000px;margin:auto;padding:36px 20px 60px}
+header{text-align:center;padding:26px 12px 30px;position:relative}
+.kicker{font:12px/1.4 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--red)}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.04;font-weight:normal;color:var(--green);margin:14px auto 10px;max-width:800px}
+.subtitle{font-size:20px;font-style:italic;color:var(--red);margin:0}
+.intro{max-width:610px;margin:20px auto 0;line-height:1.7;font-size:16px}
+.ornament{color:var(--gold);letter-spacing:.5em;margin:16px 0}
+.progress-wrap{max-width:520px;margin:22px auto 0}
+.progress-label{display:flex;justify-content:space-between;font:12px Arial,sans-serif;color:var(--muted);margin-bottom:8px}
+.progress{height:6px;background:#ded2bc;border-radius:10px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:26px auto 0;max-width:820px}
+.door{min-height:126px;border:1px solid #c9b991;border-radius:5px;background:linear-gradient(145deg,#fff9ec,#eee2ca);color:var(--green);cursor:pointer;position:relative;box-shadow:0 3px 8px #594a2a18;transition:transform .18s,box-shadow .18s;padding:14px 8px;font-family:inherit}
+.door:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 8px 16px #594a2a22}
+.door:before{content:"";position:absolute;inset:6px;border:1px solid #d7c7a5;pointer-events:none}
+.door .num{display:block;font-size:35px;line-height:1.1;color:var(--red)}
+.door .mini{display:block;margin-top:8px;font:10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.door.locked{background:linear-gradient(145deg,#e4dfd1,#d6d0c0);color:#817b6c;cursor:not-allowed;box-shadow:none}
+.door.locked .num{color:#8c8778}
+.door.opened{background:linear-gradient(145deg,#e8eddf,#dbe4d4)}
+.door.opened:after{content:"✦";position:absolute;right:13px;top:10px;color:var(--gold);font-size:13px}
+footer{text-align:center;margin:36px auto 0;color:var(--muted);font-size:14px;line-height:1.6}
+.modal{position:fixed;inset:0;background:#17251ed9;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal.show{display:flex}
+.letter{width:min(620px,100%);max-height:88vh;overflow:auto;background:var(--paper2);border:1px solid var(--gold);outline:5px solid #f5eedf33;padding:30px 26px 26px;position:relative;box-shadow:0 18px 55px #0005}
+.close{position:absolute;right:13px;top:10px;border:0;background:none;color:var(--red);font-size:26px;cursor:pointer}
+.day-label{font:11px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+.letter h2{font-size:32px;line-height:1.1;font-weight:normal;color:var(--green);margin:10px 28px 16px 0}
+.letter .body{white-space:pre-line;font-size:17px;line-height:1.75}
+.letter .body a{color:var(--red)}
+.letter .ornament{margin:20px 0}
+.lock-message{text-align:center;font-size:17px;line-height:1.7}
+.lock-message strong{display:block;font-size:26px;color:var(--green);font-weight:normal;margin-bottom:12px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}.door{min-height:135px}}
+@media(max-width:420px){main{padding:24px 13px 40px}.grid{gap:8px}.door{min-height:105px;padding:10px 4px}.door .num{font-size:30px}.door .mini{font-size:9px}.letter{padding:27px 20px}.letter h2{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">um dezembro feito de pequenos encontros</div>
+  <h1>Batatas, cafés e outras coincidências</h1>
+  <p class="subtitle">24 pequenas surpresas para dezembro</p>
+  <div class="ornament">✦ ❧ ✦</div>
+  <p class="intro">Um bilhete por dia, uma surpresa de cada vez. Abra as portinhas na ordem — algumas coisas ficam melhores quando a gente sabe esperar.</p>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Dezembro, dia a dia</span><span id="progressText">0 de 24 disponíveis</span></div>
+    <div class="progress"><span id="progressBar"></span></div>
+  </div>
+</header>
+<section class="grid" id="doors" aria-label="Calendário do advento"></section>
+<footer>
+  Feito com carinho, um pouquinho de humor e uma quantidade respeitável de batatas.<br>
+  <span style="color:var(--gold)">✦</span> Feliz dezembro <span style="color:var(--gold)">✦</span>
+</footer>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <article class="letter">
+    <button class="close" id="close" aria-label="Fechar">×</button>
+    <div class="day-label" id="modalDay"></div>
+    <h2 id="modalTitle"></h2>
+    <div class="ornament">✦ ❧ ✦</div>
+    <div class="body" id="modalBody"></div>
+  </article>
+</div>
+<script>
+// PERSONALIZE AQUI: altere os campos "title", "subtitle" e "text" de cada dia.
+// Não apague as vírgulas, aspas ou as chaves. O restante do site pode ficar como está.
+const surprises = [
+{day:1,title:"Uma pequena coincidência",subtitle:"Abertura",text:`Queria te entregar alguma coisa diferente neste dezembro. Não exatamente porque eu amo o Natal, mas porque algumas pessoas acabam tornando os dias comuns um pouco mais interessantes.
+
+Então preparei 24 pequenas surpresas. Algumas são perguntas, outras são convites, algumas são bobagens e outras você vai descobrir.
+
+A regra é simples: abrir uma por dia, sem espiar as próximas. Afinal, se tem uma coisa que tenho descoberto com você, é que algumas coisas ficam melhores quando a gente espera.`},
+{day:2,title:"Marroquina",subtitle:"Uma música para começar",text:`Tem músicas que aparecem e, por algum motivo, começam a ganhar um significado próprio. Marroquina é uma delas, já que desde que eu te conheço a minha tristeza é rara.
+
+Então achei que ela merecia um lugar por aqui. Hoje, a missão é ouvir essa música com atenção e me contar: que sensação ela deixa em você?
+
+E, se lembrar de mim em algum momento, pode confessar. Não vou reclamar.
+
+Ouvir: https://open.spotify.com/search/Marroquina%20Tom%20Ribeira`},
+{day:3,title:"Uma pergunta muito séria",subtitle:"",text:`Precisamos resolver uma questão que pode definir o futuro de qualquer relação: qual é a sua batata favorita?
+
+Fritas fininhas, rústicas, sorriso, noisette, assada, purê ou qualquer outra variação dessa maravilha da humanidade?
+
+Pense bem antes de responder. Essa informação será arquivada e poderá ser utilizada em decisões futuras.`},
+{day:4,title:"Uma missão para hoje",subtitle:"",text:`Sua missão de hoje é encontrar alguma coisa bonita no meio da rotina e me mandar uma foto.
+
+Pode ser um céu diferente, uma janela, uma flor, uma comida bonita, uma rua ou qualquer detalhe que normalmente passaria despercebido.
+
+Gosto da ideia de descobrir um pouquinho do mundo pelo seu olhar.`},
+{day:5,title:"Pequenos detalhes",subtitle:"",text:`Existe uma parte interessante em conhecer alguém: perceber coisas que talvez nem a própria pessoa saiba que faz.
+
+Um jeito de contar uma história, uma expressão, uma mania, uma risada ou uma maneira particular de enxergar alguma coisa.
+
+Acho bonito quando a gente começa a reconhecer esses pequenos detalhes. E, por enquanto, estou gostando das descobertas. Aqui te deixo algumas das minhas: desde descobrir seu chocolate favorito, seu jeito de cantar as músicas no tom exato da beleza musical, o jeito que você observa e sorri, o jeito de mexer no cabelo e todas essas inúmeras pequenas grandes coisas que gosto em você.`},
+{day:6,title:"Nosso próximo café",subtitle:"",text:`Vale um date para conhecer um café novo — critério de agendamento.
+
+Daqueles lugares em que a gente escolhe alguma coisa no cardápio, comenta a decoração, escuta a conversa da mesa ao lado e, quando percebe, já passou mais tempo do que imaginava.
+
+Você escolhe o lugar ou eu faço uma seleção criteriosa de estabelecimentos com café bom e potencial para batata no cardápio?`},
+{day:7,title:"Uma lembrança",subtitle:"",text:`Hoje quero saber: qual foi um momento nosso que ficou guardado na sua memória?
+
+Pode ser alguma coisa engraçada, uma conversa, um encontro ou até um detalhe aparentemente bobo.
+
+Gosto de pensar que, enquanto a gente vive as coisas, também vai construindo pequenas lembranças que aparecem de novo quando menos esperamos. E aí, vamos repetir esse momento?`},
+{day:8,title:"Compatibilidade em batatas",subtitle:"Um teste científico de procedência duvidosa",text:`Vamos verificar nossa compatibilidade gastronômica:
+
+1. Divide a porção ou cada uma pede a sua?
+2. Batata com molho ou sem molho? Vai jogar maionese em mim sempre?
+3. Se sobrar só uma batata, você aceita que eu sempre deixo você ficar com ela?
+4. Batata frita crocante ou macia?
+5. Quem rouba batata do prato da outra pode ser considerada uma pessoa confiável?
+
+Responda com sinceridade. Nosso futuro depende disso.`},
+{day:9,title:"Uma recomendação",subtitle:"",text:`Hoje é dia de troca cultural: quero uma recomendação sua.
+
+Pode ser um filme, uma série, um livro, uma música ou qualquer coisa que você goste muito e ache que eu deveria conhecer.
+
+Prometo dar uma chance de verdade. Em troca, também vou escolher alguma coisa para te apresentar.
+
+Acho que conhecer o universo de alguém também passa por conhecer aquilo que ela gosta. E eu adoraria saber mais sobre o seu.`},
+{day:10,title:"Uma música para guardar",subtitle:"",text:`Se você tivesse que escolher uma música para representar esta fase da sua vida, qual seria?
+
+Não precisa ser a mais bonita, nem a mais feliz. Pode ser aquela que combina com seus pensamentos, com seus planos ou com a pessoa que você está se tornando.
+
+Quero conhecer a trilha sonora desse momento seu. Estou esperando o link na minha mesa.`},
+{day:11,title:"Uma confissão pequena",subtitle:"",text:`Confissão: gosto de conversas que começam falando de uma coisa e terminam em um assunto completamente diferente.
+
+Gosto de descobrir histórias, opiniões, manias e aquelas informações aleatórias que não servem para absolutamente nada, mas que, por algum motivo, acabam ficando na memória.
+
+Então, sim, pode continuar me contando suas aleatoriedades. Tenho interesse científico.`},
+{day:12,title:"O espírito natalino",subtitle:"Uma missão pela cidade",text:`Hoje a missão é encontrar alguma decoração de Natal pela cidade e me mandar uma foto.
+
+Pode ser a mais bonita, a mais exagerada ou até aquela que você não entende muito bem como foi aprovada.
+
+Quero saber sua avaliação técnica e, quem sabe, descobrir mais um lugar para conhecermos juntas.`},
+{day:13,title:"Uma página de poesia",subtitle:"",text:`Talvez algumas coisas boas comecem sem fazer muito barulho.
+
+Uma conversa que se estende, uma música compartilhada, um café escolhido sem muita cerimônia, uma batata dividida e uma vontade de repetir tudo isso mais e mais vezes.
+
+Não sei se coincidências existem ou se a gente só aprende a prestar atenção nelas quando encontra algo de que gosta.
+
+Mas gosto de algumas que aconteceram por aqui. Hoje, mande um oi e retire seu mimo do dia.`},
+{day:14,title:"Vale um café (pra mim e um chá/suco procê)",subtitle:"Convite especial",text:`Este bilhete vale um café comigo em um lugar que ainda não conhecemos.
+
+Inclui: companhia, conversa sem pressa, direito de escolher alguma coisa do cardápio e liberdade para julgar a conversa alheia.
+
+Validade: quando a gente quiser. Preferencialmente em breve.`},
+{day:15,title:"Uma coisa que admiro",subtitle:"",text:`Hoje quero deixar registrado que conhecer alguém também é descobrir coisas que despertam admiração.
+
+Gosto de perceber aquilo que faz uma pessoa ser ela mesma: seus interesses, seu jeito de pensar, suas escolhas e as coisas pelas quais ela se importa.
+
+E existem características suas que eu tenho gostado de conhecer. Algumas talvez eu ainda nem tenha conseguido colocar em palavras. Mas aqui cito pelo menos três: o jeito que você se importa e demonstra isso, o jeito que você vê beleza até nas coisas mais cotidianas e o jeito que você presta atenção e de fato escuta.`},
+{day:16,title:"Se eu pudesse escolher",subtitle:"",text:`Se eu pudesse escolher um dia sem compromissos, sem despertador e sem nenhuma obrigação, seria mais ou menos assim:
+
+Um café gostoso, alguma comida que a gente goste, um passeio sem roteiro muito definido e tempo suficiente para não precisar olhar o relógio toda hora.
+
+Talvez uma música no caminho. Talvez uma parada inesperada. E, com certeza, alguma batata envolvida.
+
+Parece um bom plano, não parece? Cê aceita alguma dessas coisas?`},
+{day:17,title:"O próximo endereço",subtitle:"",text:`Vamos ampliar nosso mapa de experiências natalinas na cidade?
+
+Hoje cada uma precisa indicar três eventos de Natal que gostaria de conhecer.
+
+Depois, a gente compara as listas e escolhe um destino.`},
+{day:18,title:"Uma curiosidade sobre mim",subtitle:"",text:`Hoje é minha vez de revelar uma curiosidade sobre mim:
+
+Eu tenho pavor/medo do Michael Jackson (não vale rir). E eu amo feirinhas. Inclusive, uma de que eu gosto muito acontece justamente hoje. Que tal a gente ir nela?
+
+E também quero descobrir uma curiosidade sua. Vale qualquer coisa, desde uma habilidade completamente inútil até uma história que você quase nunca conta.`},
+{day:19,title:"Prêmio batata de ouro",subtitle:"Uma cerimônia de reconhecimento muito importante",text:`Está oficialmente aberta a premiação mais aguardada do ano: o Prêmio Batata de Ouro.
+
+Categorias:
+• Melhor companhia para comer batata.
+• Maior potencial de roubar batatas alheias.
+• Melhor conversa que começou sem assunto.
+• Melhor momento inesperado.
+• Maior probabilidade de aceitar um convite para tomar café.
+
+O júri é composto por mim, com critérios absolutamente imparciais (talvez).`},
+{day:20,title:"Uma coisa pela qual sou grata",subtitle:"",text:`Entre tantas coisas que acontecem em um ano, algumas chegam de um jeito simples e acabam tornando os dias mais interessantes.
+
+Você falou esses dias de gratidão e deixo aqui que sou grata pelas conversas, pelas risadas, pelos momentos compartilhados e pela oportunidade de conhecer um pouco mais de você.
+
+Nem tudo precisa ter uma definição imediata para ser especial. Algumas coisas merecem apenas ser vividas com carinho.`},
+{day:21,title:"Uma vontade para o próximo ano",subtitle:"",text:`Para o próximo ano, tenho vontade de viver mais coisas boas.
+
+Conhecer lugares novos, descobrir músicas, experimentar comidas diferentes, fazer planos espontâneos e encontrar motivos para sair um pouquinho da rotina.
+
+E seria muito bom se algumas dessas descobertas fossem acompanhadas por você.
+
+Fica aqui uma pequena intenção para o ano que vem.`},
+{day:22,title:"A trilha sonora continua",subtitle:"",text:`Agora quero uma escolha sua: se você pudesse colocar uma música para tocar em um dia nosso, qual seria? Qual cantor/cantora não pode faltar?
+
+Pode ser uma música animada para um passeio, uma para ouvir no carro, uma para acompanhar um café ou uma que simplesmente combine com a gente.
+
+Quero conhecer mais uma parte da sua playlist e, talvez, ganhar uma música para lembrar depois.`},
+{day:23,title:"Uma coincidência a mais",subtitle:"",text:`Engraçado como algumas pessoas aparecem na nossa vida e, aos poucos, passam a fazer parte de pequenos planos.
+
+Um lugar que ainda queremos conhecer, uma música que precisamos ouvir, uma comida que precisamos experimentar e conversas que ainda não terminamos.
+
+Não sei quantas coincidências ainda estão por vir, mas espero que algumas delas sejam nossas.`},
+{day:24,title:"Feliz Natal",subtitle:"Surpresa final",text:`Chegamos ao último bilhete.
+
+Se você chegou até aqui, espero que tenha se divertido com as perguntas, as missões, as batatas e os cafés que ainda precisamos conhecer.
+
+Queria que este calendário fosse uma maneira diferente de demonstrar carinho. Sem grandes discursos ou promessas enormes, mas com pequenos gestos, lembranças e convites para compartilhar histórias.
+
+Que seu Natal seja bonito, leve, cheio de afeto e de coisas que façam bem ao coração.
+
+E que o próximo ano traga muitas descobertas, músicas boas, cafés novos e, evidentemente, batatas.
+
+Feliz Natal, bonita! ❤️
+
+P.S.: Agende a retirada do seu presente de Natal comigo.`}
+];
+
+const grid = document.getElementById('doors');
+const modal = document.getElementById('modal');
+const closeBtn = document.getElementById('close');
+const openedKey = 'batatas-cafes-opened-v1';
+let opened = new Set(JSON.parse(localStorage.getItem(openedKey) || '[]'));
+
+function saoPauloDate(){
+  const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const get = type => Number(parts.find(p=>p.type===type).value);
+  return {year:get('year'),month:get('month'),day:get('day')};
+}
+function availableDay(){
+  const d=saoPauloDate();
+  if(d.year<2026 || (d.year===2026 && d.month<12)) return 0;
+  if(d.year===2026 && d.month===12) return Math.min(24,d.day);
+  return 24;
+}
+function updateProgress(){
+  const count=availableDay();
+  document.getElementById('progressText').textContent=`${count} de 24 disponíveis`;
+  document.getElementById('progressBar').style.width=`${count/24*100}%`;
+}
+function openDoor(item){
+  const count=availableDay();
+  if(item.day>count){
+    document.getElementById('modalDay').textContent=`${String(item.day).padStart(2,'0')} de dezembro`;
+    document.getElementById('modalTitle').textContent='Ainda não chegou a hora';
+    document.getElementById('modalBody').textContent='Toda surpresa tem seu tempo. Volte no dia certo. Algumas coisas ficam melhores quando a gente sabe esperar. ❤️';
+  } else {
+    opened.add(item.day); localStorage.setItem(openedKey,JSON.stringify([...opened]));
+    document.getElementById('modalDay').textContent=`${String(item.day).padStart(2,'0')} de dezembro${item.subtitle?' · '+item.subtitle:''}`;
+    document.getElementById('modalTitle').textContent=item.title;
+    const body=document.getElementById('modalBody');
+    body.textContent=item.text;
+    body.innerHTML=body.innerHTML.replace(/(https:\/\/open\.spotify\.com\/search\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">Abrir no Spotify</a>');
+  }
+  modal.classList.add('show');
+  renderDoors();
+}
+function renderDoors(){
+  const count=availableDay();
+  grid.innerHTML='';
+  surprises.forEach(item=>{
+    const b=document.createElement('button');
+    b.className='door'+(item.day>count?' locked':'')+(opened.has(item.day)?' opened':'');
+    b.disabled=item.day>count;
+    b.setAttribute('aria-label',`Portinha ${item.day}${item.day>count?', bloqueada':''}`);
+    b.innerHTML=`<span class="num">${String(item.day).padStart(2,'0')}</span><span class="mini">${item.day>count?'bloqueada':(opened.has(item.day)?'reler surpresa':'abrir surpresa')}</span>`;
+    b.addEventListener('click',()=>openDoor(item));
+    if(item.day>count) b.addEventListener('click',()=>openDoor(item));
+    grid.appendChild(b);
+  });
+  updateProgress();
+}
+function closeModal(){modal.classList.remove('show')}
+closeBtn.addEventListener('click',closeModal);
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+renderDoors();
+</script>
+</body>
+</html>
